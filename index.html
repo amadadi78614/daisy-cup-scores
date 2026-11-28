@@ -182,7 +182,7 @@ function vStandings() {
   ['A', 'B', 'C'].forEach(g => {
     const rows = D.standings.filter(s => s.group === g).sort((a, b) => (+a.pos || 99) - (+b.pos || 99) || (+b.gw) - (+a.gw) || (+b.diff) - (+a.diff));
     h += `<div class="grp">GROUP ${g}</div><table><tr><th>#</th><th style="text-align:left">Pair</th><th>P</th><th>W</th><th>Pts</th><th>+/-</th><th>Seed</th></tr>` +
-      rows.map((s, i) => `<tr onclick="openTie(${s.row})"><td>${esc(s.pos || (i + 1))}</td><td class="p">${esc(s.pair)}${/tie/i.test(s.status) ? ' <span class="tag warn">' + esc(s.status) + '</span>' : ''}</td><td>${esc(s.played)}</td><td>${esc(s.wins)}</td><td><b>${esc(s.gw)}</b></td><td>${esc(s.diff)}</td><td>${esc(s.seed || '')}</td></tr>`).join('') + '</table>';
+      rows.map((s, i) => `<tr onclick="openTie(${s.row})"><td>${esc(s.pos || ((1 + rows.filter(x => +x.gw > +s.gw).length) + (rows.filter(x => +x.gw === +s.gw).length > 1 ? '=' : '')))}</td><td class="p">${esc(s.pair)}${/tie/i.test(s.status) ? ' <span class="tag warn">' + esc(s.status) + '</span>' : ''}</td><td>${esc(s.played)}</td><td>${esc(s.wins)}</td><td><b>${esc(s.gw)}</b></td><td>${esc(s.diff)}</td><td>${esc(s.seed || '')}</td></tr>`).join('') + '</table>';
   });
   return h + '<div class="empty" style="padding:10px">Points = games won. Ties need a director tie order (tap the pair as scorer).</div>';
 }
