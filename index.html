@@ -92,13 +92,44 @@ try { pin = localStorage.getItem('dc_pin'); } catch (e) {}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+const SHEET = '1dNeMKx-IVHy4ICjKW-P5XXb9SywPVeQ6pb3Sqsq_deM';
+const CAN_WRITE = /^https:\/\/script\.google\.com\//.test(API);
+function csv(t) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; } else if (c !== '\r') f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+async function range(sheet, rng) {
+  const u = `https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(sheet)}&range=${rng}&t=${Date.now()}`;
+  const r = await fetch(u, { credentials: 'omit' }); if (!r.ok) throw new Error('sheet ' + r.status);
+  return csv(await r.text());
+}
+async function readSheet() {
+  const [fx, st, sd, ch, pl, ctl, fin] = await Promise.all([
+    range('Group Fixtures', 'A5:K49'), range('Standings', 'A5:N22'), range('Seeding', 'A5:F22'),
+    range('Championship', 'A5:M11'), range('Plate', 'A5:M11'), range('Control', 'A5:B12'), range('Final Results', 'A5:B8')]);
+  const ko = rows => rows.map((r, i) => ({ row: i + 5, match: r[0], time: r[1], court: r[2], p1: r[3], p2: r[4], s: [r[5], r[6], r[7], r[8], r[9], r[10]].map(x => x ?? ''), status: r[11], winner: r[12] }));
+  return {
+    updated: new Date().toISOString(),
+    fixtures: fx.filter(r => r[0]).map((r, i) => ({ row: i + 5, match: r[0], start: r[1], court: r[2], group: r[3], slot1: r[4], p1: r[5], slot2: r[6], p2: r[7], g1: r[8] ?? '', g2: r[9] ?? '', status: r[10] })),
+    standings: st.map((r, i) => ({ row: i + 5, group: r[0], slot: r[1], pair: r[2], played: r[3], wins: r[4], losses: r[5], gw: r[6], gl: r[7], diff: r[8], tie: r[9], pos: r[10], xtie: r[11], seed: r[12], status: r[13] })).filter(x => x.slot),
+    seeding: sd.map(r => ({ seed: r[0], draw: r[1], drawSeed: r[2], pair: r[3], group: r[4], points: r[5] })),
+    championship: ko(ch), plate: ko(pl),
+    control: ctl.map(r => ({ metric: r[0], value: r[1] })), finals: fin.map(r => ({ award: r[0], pair: r[1] }))
+  };
+}
 async function load() {
-  try {
-    const r = await fetch(API + '?action=data&t=' + Date.now());
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error);
-    D = j.data; render();
-  } catch (e) { $('next').textContent = 'Could not reach the score sheet. Retrying…'; }
+  try { D = await readSheet(); render(); }
+  catch (e) {
+    try { const j = await (await fetch(API + '?action=data&t=' + Date.now())).json(); if (!j.ok) throw 0; D = j.data; render(); }
+    catch (x) { $('next').textContent = 'Could not reach the score sheet. Retrying…'; }
+  }
 }
 async function post(body) {
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, pin }) });
@@ -115,7 +146,7 @@ function renderTop() {
   $('k3').textContent = new Date(D.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const champ = ctl('Championship winner'), plate = ctl('Plate winner');
   $('next').innerHTML = champ ? 'Champions: <b>' + esc(champ) + '</b>' + (plate ? ' · Plate: <b>' + esc(plate) + '</b>' : '') : 'Next: ' + esc(ctl('Next action') || '');
-  $('lockBtn').textContent = pin ? 'Scorer' : 'Viewer'; $('lockBtn').classList.toggle('on', !!pin);
+  $('lockBtn').textContent = !CAN_WRITE ? 'Live' : pin ? 'Scorer' : 'Viewer'; $('lockBtn').classList.toggle('on', !!pin);
 }
 
 function render() {
@@ -136,7 +167,7 @@ function vMatches() {
   const cards = list.map(f => {
     const done = f.status === 'Complete', chk = f.status === 'CHECK';
     const w1 = done && +f.g1 > +f.g2, w2 = done && +f.g2 > +f.g1;
-    const sc = f.g1 !== '' || f.g2 !== '' ? `<div class="sc">${esc(f.g1)}–${esc(f.g2)}</div>` : `<div class="sc pend">${pin ? 'Enter' : 'Pending'}</div>`;
+    const sc = f.g1 !== '' || f.g2 !== '' ? `<div class="sc">${esc(f.g1)}–${esc(f.g2)}</div>` : `<div class="sc pend">${pin && CAN_WRITE ? 'Enter' : 'Pending'}</div>`;
     return `<div class="card ${done ? 'done' : ''} ${chk ? 'chk' : ''}" onclick="openGroup(${f.row})">
       <div class="t"><b>${esc(f.start)}</b>C${esc(f.court)} · ${esc(f.group)}</div>
       <div class="pairs"><div class="${w1 ? 'w' : ''}">${esc(f.p1 || f.slot1)}</div><div class="${w2 ? 'w' : ''}">${esc(f.p2 || f.slot2)}</div></div>${sc}</div>`;
@@ -178,6 +209,7 @@ function vKo() {
 function hideSheet() { $('sheet').classList.remove('show'); }
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') hideSheet(); });
 function needPin(then) {
+  if (!CAN_WRITE) return;
   if (pin) return then();
   $('box').innerHTML = `<h3>Scorer PIN</h3><div class="m">Only scorers can enter results. Everyone else can follow live.</div>
     <input id="pinIn" inputmode="numeric" type="password" style="width:100%;padding:14px;font-size:20px;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)">
