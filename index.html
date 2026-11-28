@@ -148,7 +148,7 @@ function renderTop() {
   $('k2').textContent = (ctl('Knockout matches completed') || 0) + '/14';
   $('k3').textContent = new Date(D.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const champ = ctl('Championship winner'), plate = ctl('Plate winner');
-  $('next').innerHTML = champ ? 'Champions: <b>' + esc(champ) + '</b>' + (plate ? ' · Plate: <b>' + esc(plate) + '</b>' : '') : esc(ctl('Next action') ? 'Next: ' + ctl('Next action') : (+ctl('Group matches completed') < 45 ? 'Group stage in progress · knockouts from 17:20' : +ctl('Knockout matches completed') < 14 ? 'Knockouts in progress' : 'Finals complete'));
+  $('next').innerHTML = champ ? 'Champions: <b>' + esc(champ) + '</b>' + (plate ? ' · Plate: <b>' + esc(plate) + '</b>' : '') : esc(ctl('Next action') ? 'Next: ' + ctl('Next action') : (+ctl('Group matches completed') < 45 ? 'Group stage in progress · knockouts from 17:20' : !D.championship[0].p1 ? 'Group stage complete · seeds awaiting director confirmation' : +ctl('Knockout matches completed') < 14 ? 'Knockouts in progress' : 'Finals complete'));
   $('lockBtn').textContent = !CAN_WRITE ? 'Live' : pin ? 'Scorer' : 'Viewer'; $('lockBtn').classList.toggle('on', !!pin);
 }
 
@@ -180,7 +180,8 @@ function vMatches() {
 function setCourt(k) { court = k; render(); }
 
 function draws() {
-  const ord = g => D.standings.filter(s => s.group === g).sort((a, b) => (+b.gw) - (+a.gw) || ((+a.pos && +b.pos) ? (+a.pos) - (+b.pos) : 0) || (+b.diff) - (+a.diff));
+  const h2h = (a, b) => { const m = D.fixtures.find(f => f.status === 'Complete' && ((f.slot1 === a.slot && f.slot2 === b.slot) || (f.slot1 === b.slot && f.slot2 === a.slot))); if (!m) return 0; const aw = m.slot1 === a.slot ? +m.g1 > +m.g2 : +m.g2 > +m.g1; return aw ? -1 : 1; };
+  const ord = g => D.standings.filter(s => s.group === g).sort((a, b) => (+b.gw) - (+a.gw) || ((+a.pos && +b.pos) ? (+a.pos) - (+b.pos) : 0) || (+b.diff) - (+a.diff) || h2h(a, b));
   const by = {}, place = {};
   ['A', 'B', 'C'].forEach(g => { by[g] = ord(g); by[g].forEach((s, i) => place[s.slot] = i + 1); });
   const band = n => ['A', 'B', 'C'].map(g => by[g][n - 1]).filter(Boolean).sort((a, b) => (+b.gw) - (+a.gw) || (+b.diff) - (+a.diff));
@@ -188,7 +189,14 @@ function draws() {
   ['A', 'B', 'C'].forEach(g => by[g].forEach((s, i) => { out[s.slot] = i < 2 ? 'C' : i < 5 ? 'P' : 'X'; }));
   const th = band(3); th.forEach((s, i) => out[s.slot] = i < 2 ? 'C' : 'P');
   const sx = band(6); sx.forEach((s, i) => out[s.slot] = i === 0 ? 'P' : 'X');
-  return { by, out };
+  const champ = [...band(1), ...band(2), ...th.slice(0, 2)];
+  const plate = [th[2], ...band(4), ...band(5), sx[0]].filter(Boolean);
+  return { by, out, champ, plate };
+}
+function provisional(tab) {
+  const { champ, plate } = draws(); const seeds = tab === 'championship' ? champ : plate;
+  const pairs = [[1, 8], [4, 5], [3, 6], [2, 7]];
+  return pairs.map(([x, y]) => [seeds[x - 1], seeds[y - 1]].map(s => s ? s.pair : ''));
 }
 function vStandings() {
   const { by, out } = draws();
@@ -207,7 +215,10 @@ function vKo() {
   const f = D.finals.filter(x => x.pair);
   if (f.length) h += f.map(x => `<div class="win"><span>${esc(x.award)}</span><b>${esc(x.pair)}</b></div>`).join('');
   [['championship', 'CHAMPIONSHIP'], ['plate', 'PLATE']].forEach(([k, label]) => {
-    h += `<div class="grp">${label}</div>` + D[k].map(m => {
+    const groupsDone = +ctl('Group matches completed') >= 45, prov = groupsDone && !D[k][0].p1 ? provisional(k) : null;
+    if (prov) h += `<div class="empty" style="padding:4px 6px 8px;text-align:left">Provisional pairings · awaiting director's tie decisions (games won, then +/-, then head-to-head)</div>`;
+    h += `<div class="grp">${label}</div>` + D[k].map((m0, i) => {
+      const m = prov && i < 4 ? { ...m0, p1: prov[i][0], p2: prov[i][1] } : m0;
       const s = m.s; let score = '';
       if (s.some(x => x !== '')) score = s[0] + '–' + s[1] + (s[2] !== '' ? ' ' + s[2] + '–' + s[3] : '') + (s[4] !== '' ? ' [' + s[4] + '–' + s[5] + ']' : '');
       return `<div class="card ${m.status === 'Complete' ? 'done' : ''} ${m.status === 'CHECK' ? 'chk' : ''}" onclick="openKo('${label === 'PLATE' ? 'Plate' : 'Championship'}',${m.row})">
