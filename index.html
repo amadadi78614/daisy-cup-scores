@@ -180,7 +180,7 @@ function vMatches() {
 function setCourt(k) { court = k; render(); }
 
 function draws() {
-  const ord = g => D.standings.filter(s => s.group === g).sort((a, b) => (+a.pos || 99) - (+b.pos || 99) || (+b.gw) - (+a.gw) || (+b.diff) - (+a.diff));
+  const ord = g => D.standings.filter(s => s.group === g).sort((a, b) => (+b.gw) - (+a.gw) || ((+a.pos && +b.pos) ? (+a.pos) - (+b.pos) : 0) || (+b.diff) - (+a.diff));
   const by = {}, place = {};
   ['A', 'B', 'C'].forEach(g => { by[g] = ord(g); by[g].forEach((s, i) => place[s.slot] = i + 1); });
   const band = n => ['A', 'B', 'C'].map(g => by[g][n - 1]).filter(Boolean).sort((a, b) => (+b.gw) - (+a.gw) || (+b.diff) - (+a.diff));
@@ -197,7 +197,7 @@ function vStandings() {
   ['A', 'B', 'C'].forEach(g => {
     const rows = by[g];
     h += `<div class="grp">GROUP ${g}</div><table><tr><th>#</th><th style="text-align:left">Pair</th><th>P</th><th>W</th><th>Pts</th><th>+/-</th><th>Draw</th></tr>` +
-      rows.map((s, i) => `<tr class="d${out[s.slot]}" onclick="openTie(${s.row})"><td>${esc(s.pos || ((1 + rows.filter(x => +x.gw > +s.gw).length) + (rows.filter(x => +x.gw === +s.gw).length > 1 ? '=' : '')))}</td><td class="p">${esc(s.pair)}${/tie/i.test(s.status) ? ' <span class="tag warn">' + esc(s.status) + '</span>' : ''}</td><td>${esc(s.played)}</td><td>${esc(s.wins)}</td><td><b>${esc(s.gw)}</b></td><td>${esc(s.diff)}</td><td>${s.seed ? 'Seed ' + esc(s.seed) : lab[out[s.slot]]}</td></tr>`).join('') + '</table>';
+      rows.map((s, i) => `<tr class="d${out[s.slot]}" onclick="openTie(${s.row})"><td>${esc((rows.every(x => x.pos) && s.pos) || ((1 + rows.filter(x => +x.gw > +s.gw).length) + (rows.filter(x => +x.gw === +s.gw).length > 1 ? '=' : '')))}</td><td class="p">${esc(s.pair)}${/tie/i.test(s.status) ? ' <span class="tag warn">' + esc(s.status) + '</span>' : ''}</td><td>${esc(s.played)}</td><td>${esc(s.wins)}</td><td><b>${esc(s.gw)}</b></td><td>${esc(s.diff)}</td><td>${s.seed ? 'Seed ' + esc(s.seed) : lab[out[s.slot]]}</td></tr>`).join('') + '</table>';
   });
   return h + '<div class="empty" style="padding:10px;text-align:left">QF = in the Championship quarterfinals if the groups ended now (top 2 in each group + 2 best 3rds). Plate = back draw. Out = 2 lowest 6th-place pairs. Provisional: ties ordered by +/- until the director confirms.</div>';
 }
