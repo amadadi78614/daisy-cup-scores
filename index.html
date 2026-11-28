@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2a22">
+<title>Daisy Cup 2026 – Live Scores</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23e8c547'/><circle cx='50' cy='50' r='16' fill='%230f2a22'/></svg>">
+<style>
+:root{--bg:#0f2a22;--panel:#163a2f;--panel2:#1d4a3c;--line:#2a5c4b;--ink:#eef5f1;--mute:#9bb8ac;--acc:#e8c547;--ok:#5fd39a;--bad:#ff7b72;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh}
+header{padding:12px 16px 8px;padding-top:max(12px,env(safe-area-inset-top))}
+h1{margin:0;font-size:19px;letter-spacing:.2px}
+.sub{color:var(--mute);font-size:13px;margin-top:2px;display:flex;justify-content:space-between;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 16px 10px}
+.kpi{background:var(--panel);border-radius:12px;padding:8px 10px}
+.kpi b{display:block;font-size:18px}.kpi span{font-size:11.5px;color:var(--mute)}
+.next{margin:0 16px 8px;background:var(--panel2);border-left:4px solid var(--acc);padding:8px 12px;border-radius:10px;font-size:13.5px}
+main{flex:1;overflow:auto;padding:0 12px 12px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:#0b211a;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:var(--mute);padding:12px 4px;font-size:14px;font-weight:600}
+nav button.on{color:var(--acc)}
+.chips{display:flex;gap:6px;overflow:auto;padding:4px 4px 10px;position:sticky;top:0;background:var(--bg);z-index:2}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--acc);color:#1a1a1a;border-color:var(--acc);font-weight:700}
+.card{background:var(--panel);border-radius:var(--r);padding:10px 12px;margin:0 4px 8px;display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center}
+.card.done{opacity:.78}.card.chk{outline:2px solid var(--bad)}
+.t{font-size:12px;color:var(--mute);text-align:center}.t b{display:block;color:var(--ink);font-size:15px}
+.pairs div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pairs .w{font-weight:700}
+.sc{min-width:58px;text-align:center;font-weight:800;font-size:17px;background:var(--panel2);border-radius:10px;padding:6px 8px}
+.sc.pend{font-size:12.5px;font-weight:600;color:var(--acc)}
+.grp{font-size:13px;color:var(--mute);margin:12px 6px 6px;font-weight:700;letter-spacing:.4px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:var(--r);overflow:hidden;margin-bottom:6px}
+th,td{padding:7px 6px;text-align:center;font-size:13px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12px}
+td.p{text-align:left;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+tr:last-child td{border-bottom:0}
+.tag{font-size:11px;padding:2px 6px;border-radius:6px;background:var(--panel2);color:var(--mute)}
+.tag.warn{background:#5a3b12;color:#ffd38a}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:10}
+.sheet.show{display:flex}
+.box{background:var(--panel);width:100%;max-width:560px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+.box h3{margin:0 0 4px;font-size:16px}.box .m{color:var(--mute);font-size:13px;margin-bottom:12px}
+.side{margin:10px 0}.side .nm{font-weight:700;margin-bottom:6px}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.nums button{padding:14px 0;font-size:20px;font-weight:800;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.nums button.on{background:var(--acc);color:#1a1a1a;border-color:var(--acc)}
+.row{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;padding:14px;border-radius:12px;border:0;font-size:16px;font-weight:700;background:var(--acc);color:#1a1a1a}
+.btn.sec{background:var(--panel2);color:var(--ink)}
+.btn:disabled{opacity:.5}
+.ko{display:grid;grid-template-columns:1fr 64px 64px;gap:8px;align-items:center;margin:8px 0}
+.ko input{width:100%;padding:12px 4px;font-size:18px;font-weight:700;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.ko .lbl{color:var(--mute);font-size:13px}
+.err{color:var(--bad);font-size:13.5px;min-height:18px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ok);color:#06261a;padding:10px 16px;border-radius:999px;font-weight:700;display:none;z-index:20}
+.lock{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:3px 10px;font-size:12px}
+.lock.on{color:var(--ok);border-color:var(--ok)}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.win{background:var(--panel);border-radius:var(--r);padding:12px;margin:4px 4px 8px;display:flex;justify-content:space-between;gap:10px}
+.win b{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Daisy Cup 2026</h1>
+  <div class="sub"><span id="hello">Welcome · Padel 24 · 28 Nov</span><span><button class="lock" id="lockBtn">Viewer</button></span></div>
+</header>
+<div class="kpis">
+  <div class="kpi"><b id="k1">–</b><span>Group matches</span></div>
+  <div class="kpi"><b id="k2">–</b><span>Knockouts</span></div>
+  <div class="kpi"><b id="k3">–</b><span>Updated</span></div>
+</div>
+<div class="next" id="next">Loading live data…</div>
+<main id="main"></main>
+<nav>
+  <button data-v="matches" class="on">Matches</button>
+  <button data-v="standings">Standings</button>
+  <button data-v="ko">Knockouts</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="box" id="box"></div></div>
+<div class="toast" id="toast">Saved</div>
+
+<script>
+const API = 'APPS_SCRIPT_URL';
+let D = null, view = 'matches', court = 'next', pin = null, busy = false;
+try { pin = localStorage.getItem('dc_pin'); } catch (e) {}
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function load() {
+  try {
+    const r = await fetch(API + '?action=data&t=' + Date.now());
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    D = j.data; render();
+  } catch (e) { $('next').textContent = 'Could not reach the score sheet. Retrying…'; }
+}
+async function post(body) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, pin }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Save failed');
+  D = j.data; render();
+}
+function toast(t) { const x = $('toast'); x.textContent = t; x.style.display = 'block'; setTimeout(() => x.style.display = 'none', 1600); }
+
+function ctl(name) { const c = (D.control || []).find(x => x.metric === name); return c ? c.value : ''; }
+function renderTop() {
+  $('k1').textContent = (ctl('Group matches completed') || 0) + '/45';
+  $('k2').textContent = (ctl('Knockout matches completed') || 0) + '/14';
+  $('k3').textContent = new Date(D.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const champ = ctl('Championship winner'), plate = ctl('Plate winner');
+  $('next').innerHTML = champ ? 'Champions: <b>' + esc(champ) + '</b>' + (plate ? ' · Plate: <b>' + esc(plate) + '</b>' : '') : 'Next: ' + esc(ctl('Next action') || '');
+  $('lockBtn').textContent = pin ? 'Scorer' : 'Viewer'; $('lockBtn').classList.toggle('on', !!pin);
+}
+
+function render() {
+  if (!D) return; renderTop();
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  $('main').innerHTML = view === 'matches' ? vMatches() : view === 'standings' ? vStandings() : vKo();
+}
+
+function vMatches() {
+  const chips = [['next', 'Up next'], ['1', 'Court 1'], ['2', 'Court 2'], ['3', 'Court 3'], ['all', 'All']]
+    .map(([k, l]) => `<button class="chip ${court === k ? 'on' : ''}" onclick="setCourt('${k}')">${l}</button>`).join('');
+  let list = D.fixtures.slice().sort((a, b) => a.start.localeCompare(b.start) || a.court - b.court);
+  if (court === 'next') {
+    const pend = list.filter(f => f.status !== 'Complete');
+    const nextTimes = [...new Set(pend.map(f => f.start))].slice(0, 2);
+    list = pend.filter(f => nextTimes.includes(f.start));
+  } else if (court !== 'all') list = list.filter(f => String(f.court) === court);
+  const cards = list.map(f => {
+    const done = f.status === 'Complete', chk = f.status === 'CHECK';
+    const w1 = done && +f.g1 > +f.g2, w2 = done && +f.g2 > +f.g1;
+    const sc = f.g1 !== '' || f.g2 !== '' ? `<div class="sc">${esc(f.g1)}–${esc(f.g2)}</div>` : `<div class="sc pend">${pin ? 'Enter' : 'Pending'}</div>`;
+    return `<div class="card ${done ? 'done' : ''} ${chk ? 'chk' : ''}" onclick="openGroup(${f.row})">
+      <div class="t"><b>${esc(f.start)}</b>C${esc(f.court)} · ${esc(f.group)}</div>
+      <div class="pairs"><div class="${w1 ? 'w' : ''}">${esc(f.p1 || f.slot1)}</div><div class="${w2 ? 'w' : ''}">${esc(f.p2 || f.slot2)}</div></div>${sc}</div>`;
+  }).join('');
+  return `<div class="chips">${chips}</div>` + (cards || '<div class="empty">All group matches are complete.</div>');
+}
+function setCourt(k) { court = k; render(); }
+
+function vStandings() {
+  let h = '';
+  ['A', 'B', 'C'].forEach(g => {
+    const rows = D.standings.filter(s => s.group === g).sort((a, b) => (+a.pos || 99) - (+b.pos || 99) || (+b.gw) - (+a.gw) || (+b.diff) - (+a.diff));
+    h += `<div class="grp">GROUP ${g}</div><table><tr><th>#</th><th style="text-align:left">Pair</th><th>P</th><th>W</th><th>Pts</th><th>+/-</th><th>Seed</th></tr>` +
+      rows.map((s, i) => `<tr onclick="openTie(${s.row})"><td>${esc(s.pos || '–')}</td><td class="p">${esc(s.pair)}${/tie/i.test(s.status) ? ' <span class="tag warn">' + esc(s.status) + '</span>' : ''}</td><td>${esc(s.played)}</td><td>${esc(s.wins)}</td><td><b>${esc(s.gw)}</b></td><td>${esc(s.diff)}</td><td>${esc(s.seed || '')}</td></tr>`).join('') + '</table>';
+  });
+  return h + '<div class="empty" style="padding:10px">Points = games won. Ties need a director tie order (tap the pair as scorer).</div>';
+}
+
+function vKo() {
+  let h = '';
+  const f = D.finals.filter(x => x.pair);
+  if (f.length) h += f.map(x => `<div class="win"><span>${esc(x.award)}</span><b>${esc(x.pair)}</b></div>`).join('');
+  [['championship', 'CHAMPIONSHIP'], ['plate', 'PLATE']].forEach(([k, label]) => {
+    h += `<div class="grp">${label}</div>` + D[k].map(m => {
+      const s = m.s; let score = '';
+      if (s.some(x => x !== '')) score = s[0] + '–' + s[1] + (s[2] !== '' ? ' ' + s[2] + '–' + s[3] : '') + (s[4] !== '' ? ' [' + s[4] + '–' + s[5] + ']' : '');
+      return `<div class="card ${m.status === 'Complete' ? 'done' : ''} ${m.status === 'CHECK' ? 'chk' : ''}" onclick="openKo('${label === 'PLATE' ? 'Plate' : 'Championship'}',${m.row})">
+        <div class="t"><b>${esc(m.match)}</b>${esc(m.time)} C${esc(m.court)}</div>
+        <div class="pairs"><div class="${m.winner && m.winner === m.p1 ? 'w' : ''}">${esc(m.p1 || 'TBC')}</div><div class="${m.winner && m.winner === m.p2 ? 'w' : ''}">${esc(m.p2 || 'TBC')}</div></div>
+        <div class="sc ${score ? '' : 'pend'}">${score ? esc(score) : 'Pending'}</div></div>`;
+    }).join('');
+  });
+  h += `<div class="grp">SEEDING</div><table><tr><th>#</th><th>Draw</th><th style="text-align:left">Pair</th><th>Grp</th><th>Pts</th></tr>` +
+    D.seeding.map(s => `<tr><td>${esc(s.seed)}</td><td>${esc(s.draw)} ${esc(s.drawSeed)}</td><td class="p">${esc(s.pair || '–')}</td><td>${esc(s.group)}</td><td>${esc(s.points)}</td></tr>`).join('') + '</table>';
+  return h;
+}
+
+/* ---------- Entry sheets ---------- */
+function hideSheet() { $('sheet').classList.remove('show'); }
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') hideSheet(); });
+function needPin(then) {
+  if (pin) return then();
+  $('box').innerHTML = `<h3>Scorer PIN</h3><div class="m">Only scorers can enter results. Everyone else can follow live.</div>
+    <input id="pinIn" inputmode="numeric" type="password" style="width:100%;padding:14px;font-size:20px;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)">
+    <div class="err" id="err"></div><div class="row"><button class="btn sec" onclick="hideSheet()">Cancel</button><button class="btn" id="pinGo">Unlock</button></div>`;
+  $('sheet').classList.add('show'); setTimeout(() => $('pinIn').focus(), 50);
+  $('pinGo').onclick = async () => {
+    const p = $('pinIn').value.trim();
+    try { const j = await (await fetch(API + '?action=checkpin&pin=' + encodeURIComponent(p))).json();
+      if (!j.ok) { $('err').textContent = 'Wrong PIN'; return; }
+      pin = p; try { localStorage.setItem('dc_pin', p); } catch (e) {} renderTop(); then();
+    } catch (e) { $('err').textContent = 'No connection'; }
+  };
+}
+$('lockBtn').onclick = () => { if (pin) { if (confirmLogout()) {} } else needPin(hideSheet); };
+function confirmLogout() { pin = null; try { localStorage.removeItem('dc_pin'); } catch (e) {} renderTop(); render(); toast('Viewer mode'); return true; }
+
+function openGroup(row) {
+  needPin(() => {
+    const f = D.fixtures.find(x => x.row === row); let a = f.g1 === '' ? null : +f.g1, b = f.g2 === '' ? null : +f.g2;
+    const draw = () => {
+      const nums = (side, val) => [0, 1, 2, 3, 4].map(n => `<button class="${val === n ? 'on' : ''}" onclick="pick(${side},${n})">${n}</button>`).join('');
+      $('box').innerHTML = `<h3>Match ${esc(f.match)} · Group ${esc(f.group)}</h3><div class="m">${esc(f.start)} · Court ${esc(f.court)} · race to 4</div>
+        <div class="side"><div class="nm">${esc(f.p1)}</div><div class="nums">${nums(1, a)}</div></div>
+        <div class="side"><div class="nm">${esc(f.p2)}</div><div class="nums">${nums(2, b)}</div></div>
+        <div class="err" id="err"></div>
+        <div class="row"><button class="btn sec" onclick="saveGroup(${row},true)">Clear</button><button class="btn" id="sv" onclick="saveGroup(${row})">Save ${a ?? '–'}–${b ?? '–'}</button></div>`;
+    };
+    window.pick = (side, n) => {
+      if (side === 1) { a = n; if (n === 4 && b === 4) b = null; if (n < 4 && b === null) b = 4; }
+      else { b = n; if (n === 4 && a === 4) a = null; if (n < 4 && a === null) a = 4; }
+      draw();
+    };
+    window.cur = () => [a, b];
+    draw(); $('sheet').classList.add('show');
+  });
+}
+async function saveGroup(row, clear) {
+  if (busy) return; const [a, b] = clear ? ['', ''] : cur();
+  if (!clear && !(a !== null && b !== null && Math.max(a, b) === 4 && Math.min(a, b) <= 3)) { $('err').textContent = 'One pair must have 4, the other 0–3'; return; }
+  busy = true; $('sv').disabled = true; $('sv').textContent = 'Saving…';
+  try { await post({ action: 'group', row, values: [a, b] }); hideSheet(); toast(clear ? 'Cleared' : 'Saved to sheet'); }
+  catch (e) { $('err').textContent = e.message; if (/PIN/.test(e.message)) confirmLogout(); $('sv').disabled = false; $('sv').textContent = 'Retry'; }
+  busy = false;
+}
+
+function openKo(tab, row) {
+  needPin(() => {
+    const m = D[tab.toLowerCase()].find(x => x.row === row);
+    if (!m.p1 || !m.p2) { $('box').innerHTML = `<h3>${esc(tab)} ${esc(m.match)}</h3><div class="m">Pairs not confirmed yet. Seeds release once all group matches and ties are done.</div><div class="row"><button class="btn sec" onclick="hideSheet()">Close</button></div>`; $('sheet').classList.add('show'); return; }
+    const fin = m.match === 'Final', fmt = m.match.startsWith('QF') ? 'One set (TB at 6–6, enter 7–6)' : m.match.startsWith('SF') ? 'Race to 8' : 'Two sets; 10-point TB if split';
+    const inp = (i) => `<input inputmode="numeric" id="s${i}" value="${esc(m.s[i])}">`;
+    $('box').innerHTML = `<h3>${esc(tab)} ${esc(m.match)}</h3><div class="m">${esc(m.time)} · Court ${esc(m.court)} · ${fmt}</div>
+      <div class="ko"><span></span><span class="lbl" style="text-align:center">${esc(m.p1).split('/')[0]}</span><span class="lbl" style="text-align:center">${esc(m.p2).split('/')[0]}</span></div>
+      <div class="ko"><span class="lbl">${fin ? 'Set 1' : 'Games'}</span>${inp(0)}${inp(1)}</div>
+      ${fin ? `<div class="ko"><span class="lbl">Set 2</span>${inp(2)}${inp(3)}</div><div class="ko"><span class="lbl">Match TB</span>${inp(4)}${inp(5)}</div>` : ''}
+      <div class="m" style="margin-top:6px">${esc(m.p1)}<br>vs ${esc(m.p2)}</div>
+      <div class="err" id="err"></div>
+      <div class="row"><button class="btn sec" onclick="saveKo('${tab}',${row},true)">Clear</button><button class="btn" id="sv" onclick="saveKo('${tab}',${row})">Save</button></div>`;
+    $('sheet').classList.add('show');
+  });
+}
+async function saveKo(tab, row, clear) {
+  if (busy) return;
+  const v = [0, 1, 2, 3, 4, 5].map(i => clear ? '' : (($('s' + i) || {}).value || '').trim());
+  if (!clear && (v[0] === '' || v[1] === '')) { $('err').textContent = 'Enter both scores'; return; }
+  busy = true; $('sv').disabled = true; $('sv').textContent = 'Saving…';
+  try {
+    await post({ action: 'ko', tab, row, values: v });
+    const m = D[tab.toLowerCase()].find(x => x.row === row);
+    hideSheet(); toast(clear ? 'Cleared' : m.status === 'CHECK' ? 'Saved – sheet flags CHECK' : 'Saved to sheet');
+  } catch (e) { $('err').textContent = e.message; $('sv').disabled = false; $('sv').textContent = 'Retry'; }
+  busy = false;
+}
+
+function openTie(row) {
+  if (!pin) return;
+  const s = D.standings.find(x => x.row === row);
+  $('box').innerHTML = `<h3>Tie order · ${esc(s.pair)}</h3><div class="m">Only for tied pairs, as decided by the director. 1 is best. Status: ${esc(s.status)}</div>
+    <div class="ko"><span class="lbl">Group tie order</span><input id="t1" inputmode="numeric" value="${esc(s.tie)}"><span></span></div>
+    <div class="ko"><span class="lbl">Cross-group tie order</span><input id="t2" inputmode="numeric" value="${esc(s.xtie)}"><span></span></div>
+    <div class="err" id="err"></div><div class="row"><button class="btn sec" onclick="hideSheet()">Cancel</button><button class="btn" id="sv">Save</button></div>`;
+  $('sheet').classList.add('show');
+  $('sv').onclick = async () => {
+    $('sv').disabled = true;
+    try { await post({ action: 'tie', row, col: 'J', value: $('t1').value.trim() }); await post({ action: 'tie', row, col: 'L', value: $('t2').value.trim() }); hideSheet(); toast('Saved to sheet'); }
+    catch (e) { $('err').textContent = e.message; $('sv').disabled = false; }
+  };
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { view = b.dataset.v; render(); $('main').scrollTop = 0; });
+load(); setInterval(() => { if (!$('sheet').classList.contains('show')) load(); }, 20000);
+</script>
+</body>
+</html>
