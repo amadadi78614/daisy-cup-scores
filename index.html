@@ -145,7 +145,7 @@ function renderTop() {
   $('k2').textContent = (ctl('Knockout matches completed') || 0) + '/14';
   $('k3').textContent = new Date(D.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const champ = ctl('Championship winner'), plate = ctl('Plate winner');
-  $('next').innerHTML = champ ? 'Champions: <b>' + esc(champ) + '</b>' + (plate ? ' · Plate: <b>' + esc(plate) + '</b>' : '') : 'Next: ' + esc(ctl('Next action') || '');
+  $('next').innerHTML = champ ? 'Champions: <b>' + esc(champ) + '</b>' + (plate ? ' · Plate: <b>' + esc(plate) + '</b>' : '') : esc(ctl('Next action') ? 'Next: ' + ctl('Next action') : (+ctl('Group matches completed') < 45 ? 'Group stage in progress · knockouts from 17:20' : +ctl('Knockout matches completed') < 14 ? 'Knockouts in progress' : 'Finals complete'));
   $('lockBtn').textContent = !CAN_WRITE ? 'Live' : pin ? 'Scorer' : 'Viewer'; $('lockBtn').classList.toggle('on', !!pin);
 }
 
@@ -181,7 +181,7 @@ function vStandings() {
   ['A', 'B', 'C'].forEach(g => {
     const rows = D.standings.filter(s => s.group === g).sort((a, b) => (+a.pos || 99) - (+b.pos || 99) || (+b.gw) - (+a.gw) || (+b.diff) - (+a.diff));
     h += `<div class="grp">GROUP ${g}</div><table><tr><th>#</th><th style="text-align:left">Pair</th><th>P</th><th>W</th><th>Pts</th><th>+/-</th><th>Seed</th></tr>` +
-      rows.map((s, i) => `<tr onclick="openTie(${s.row})"><td>${esc(s.pos || '–')}</td><td class="p">${esc(s.pair)}${/tie/i.test(s.status) ? ' <span class="tag warn">' + esc(s.status) + '</span>' : ''}</td><td>${esc(s.played)}</td><td>${esc(s.wins)}</td><td><b>${esc(s.gw)}</b></td><td>${esc(s.diff)}</td><td>${esc(s.seed || '')}</td></tr>`).join('') + '</table>';
+      rows.map((s, i) => `<tr onclick="openTie(${s.row})"><td>${esc(s.pos || (i + 1))}</td><td class="p">${esc(s.pair)}${/tie/i.test(s.status) ? ' <span class="tag warn">' + esc(s.status) + '</span>' : ''}</td><td>${esc(s.played)}</td><td>${esc(s.wins)}</td><td><b>${esc(s.gw)}</b></td><td>${esc(s.diff)}</td><td>${esc(s.seed || '')}</td></tr>`).join('') + '</table>';
   });
   return h + '<div class="empty" style="padding:10px">Points = games won. Ties need a director tie order (tap the pair as scorer).</div>';
 }
