@@ -39,6 +39,8 @@ th{color:var(--mute);font-weight:600;font-size:12px}
 td.p{text-align:left;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 tr:last-child td{border-bottom:0}
 .tag{font-size:11px;padding:2px 6px;border-radius:6px;background:var(--panel2);color:var(--mute)}
+.tag.qf{background:#e8c547;color:#1a1a1a;font-weight:700}.tag.pl{background:#2a5c4b;color:#cfe3da}.tag.ot{background:#5a2420;color:#ffb3ad}
+tr.dC td:first-child{box-shadow:inset 4px 0 0 #e8c547}tr.dC td.p{font-weight:700}tr.dX td{opacity:.6}
 .tag.warn{background:#5a3b12;color:#ffd38a}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:10}
 .sheet.show{display:flex}
@@ -177,14 +179,27 @@ function vMatches() {
 }
 function setCourt(k) { court = k; render(); }
 
+function draws() {
+  const ord = g => D.standings.filter(s => s.group === g).sort((a, b) => (+a.pos || 99) - (+b.pos || 99) || (+b.gw) - (+a.gw) || (+b.diff) - (+a.diff));
+  const by = {}, place = {};
+  ['A', 'B', 'C'].forEach(g => { by[g] = ord(g); by[g].forEach((s, i) => place[s.slot] = i + 1); });
+  const band = n => ['A', 'B', 'C'].map(g => by[g][n - 1]).filter(Boolean).sort((a, b) => (+b.gw) - (+a.gw) || (+b.diff) - (+a.diff));
+  const out = {};
+  ['A', 'B', 'C'].forEach(g => by[g].forEach((s, i) => { out[s.slot] = i < 2 ? 'C' : i < 5 ? 'P' : 'X'; }));
+  const th = band(3); th.forEach((s, i) => out[s.slot] = i < 2 ? 'C' : 'P');
+  const sx = band(6); sx.forEach((s, i) => out[s.slot] = i === 0 ? 'P' : 'X');
+  return { by, out };
+}
 function vStandings() {
+  const { by, out } = draws();
+  const lab = { C: '<span class="tag qf">QF</span>', P: '<span class="tag pl">Plate</span>', X: '<span class="tag ot">Out</span>' };
   let h = '';
   ['A', 'B', 'C'].forEach(g => {
-    const rows = D.standings.filter(s => s.group === g).sort((a, b) => (+a.pos || 99) - (+b.pos || 99) || (+b.gw) - (+a.gw) || (+b.diff) - (+a.diff));
-    h += `<div class="grp">GROUP ${g}</div><table><tr><th>#</th><th style="text-align:left">Pair</th><th>P</th><th>W</th><th>Pts</th><th>+/-</th><th>Seed</th></tr>` +
-      rows.map((s, i) => `<tr onclick="openTie(${s.row})"><td>${esc(s.pos || ((1 + rows.filter(x => +x.gw > +s.gw).length) + (rows.filter(x => +x.gw === +s.gw).length > 1 ? '=' : '')))}</td><td class="p">${esc(s.pair)}${/tie/i.test(s.status) ? ' <span class="tag warn">' + esc(s.status) + '</span>' : ''}</td><td>${esc(s.played)}</td><td>${esc(s.wins)}</td><td><b>${esc(s.gw)}</b></td><td>${esc(s.diff)}</td><td>${esc(s.seed || '')}</td></tr>`).join('') + '</table>';
+    const rows = by[g];
+    h += `<div class="grp">GROUP ${g}</div><table><tr><th>#</th><th style="text-align:left">Pair</th><th>P</th><th>W</th><th>Pts</th><th>+/-</th><th>Draw</th></tr>` +
+      rows.map((s, i) => `<tr class="d${out[s.slot]}" onclick="openTie(${s.row})"><td>${esc(s.pos || ((1 + rows.filter(x => +x.gw > +s.gw).length) + (rows.filter(x => +x.gw === +s.gw).length > 1 ? '=' : '')))}</td><td class="p">${esc(s.pair)}${/tie/i.test(s.status) ? ' <span class="tag warn">' + esc(s.status) + '</span>' : ''}</td><td>${esc(s.played)}</td><td>${esc(s.wins)}</td><td><b>${esc(s.gw)}</b></td><td>${esc(s.diff)}</td><td>${s.seed ? 'Seed ' + esc(s.seed) : lab[out[s.slot]]}</td></tr>`).join('') + '</table>';
   });
-  return h + '<div class="empty" style="padding:10px">Points = games won. Ties need a director tie order (tap the pair as scorer).</div>';
+  return h + '<div class="empty" style="padding:10px;text-align:left">QF = in the Championship quarterfinals if the groups ended now (top 2 in each group + 2 best 3rds). Plate = back draw. Out = 2 lowest 6th-place pairs. Provisional: ties ordered by +/- until the director confirms.</div>';
 }
 
 function vKo() {
